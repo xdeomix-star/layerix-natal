@@ -6,6 +6,7 @@
 <title>Catálogo de Natal · Layerix</title>
 <meta name="description" content="Decoração de Natal impressa em 3D, sob encomenda. Escolha as peças e peça pelo WhatsApp.">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta property="og:title" content="Catálogo de Natal Layerix">
 <meta property="og:description" content="53 peças de decoração de Natal impressas em 3D. Escolha e peça pelo WhatsApp.">
 <meta property="og:type" content="website">
@@ -149,7 +150,19 @@ const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',');
 const sem = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let grupo = 'Todos', termo = '';
 let lista = {};
-try { lista = JSON.parse(localStorage.getItem('layerix-lista') || '{}'); } catch (e) { lista = {}; }
+function limpaLista(o) {
+  const r = {};
+  if (!o || typeof o !== 'object') return r;
+  Object.keys(o).forEach(id => {
+    const q = o[id];
+    if (PRODUTOS.some(p => p.id === id) && typeof q === 'number' && isFinite(q)) {
+      const n = Math.floor(q);
+      if (n >= 1 && n <= 99) r[id] = n;
+    }
+  });
+  return r;
+}
+try { lista = limpaLista(JSON.parse(localStorage.getItem('layerix-lista') || '{}')); } catch (e) { lista = {}; }
 const guarda = () => { try { localStorage.setItem('layerix-lista', JSON.stringify(lista)); } catch (e) {} };
 const zap = msg => 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(msg);
 const porId = id => PRODUTOS.find(p => p.id === id);
